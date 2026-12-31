@@ -2,2005 +2,639 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>卸载模拟器 - 你永远卸不掉我！</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#04060f">
+<title>新年倒计时</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  
-  body {
-    background: #1a1a2e;
-    color: #eee;
-    font-family: 'Microsoft YaHei', Arial, sans-serif;
-    min-height: 100vh;
+
+  html, body {
+    height: 100%;
     overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                 "Helvetica Neue", sans-serif;
+    background: radial-gradient(ellipse 130% 85% at 50% 105%,
+                #17305e 0%, #0b1230 38%, #05070f 72%, #02030a 100%);
+    color: #fff;
     user-select: none;
   }
 
-  #game-container {
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-
-  #title-screen {
-    text-align: center;
-    animation: fadeIn 1s ease;
-  }
-
-  #title-screen h1 {
-    font-size: 3em;
-    color: #e94560;
-    text-shadow: 0 0 20px #e94560;
-    margin-bottom: 10px;
-  }
-
-  #title-screen p {
-    color: #aaa;
-    margin-bottom: 30px;
-    font-size: 1.1em;
-  }
-
-  .btn {
-    background: linear-gradient(135deg, #e94560, #c0392b);
-    color: white;
-    border: none;
-    padding: 14px 40px;
-    border-radius: 8px;
-    font-size: 1.1em;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: inherit;
-  }
-
-  .btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 5px 20px rgba(233,69,96,0.5);
-  }
-
-  .btn-gray {
-    background: linear-gradient(135deg, #555, #333);
-  }
-
-  #level-screen {
-    width: 100%;
-    height: 100%;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-
-  #hud {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    background: rgba(0,0,0,0.8);
-    padding: 10px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 1000;
-    border-bottom: 2px solid #e94560;
-  }
-
-  #hud .level-info { font-size: 1em; color: #e94560; font-weight: bold; }
-  #hud .lives { color: #ff6b6b; }
-  #hud .score-info { color: #ffd700; }
-
-  #level-content {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-top: 60px;
-  }
-
-  .level-panel {
-    background: rgba(255,255,255,0.05);
-    border: 2px solid rgba(255,255,255,0.1);
-    border-radius: 16px;
-    padding: 30px;
-    max-width: 600px;
-    width: 90%;
-    text-align: center;
-    backdrop-filter: blur(10px);
-    position: relative;
-  }
-
-  .level-title {
-    font-size: 1.5em;
-    color: #e94560;
-    margin-bottom: 10px;
-  }
-
-  .level-desc {
-    color: #aaa;
-    margin-bottom: 20px;
-    font-size: 0.95em;
-    line-height: 1.6;
-  }
-
-  /* ====== 各关卡专属样式 ====== */
-
-  /* 关卡1: 移动按钮 */
-  #moving-btn {
-    position: absolute;
-    background: linear-gradient(135deg, #e94560, #c0392b);
-    color: white;
-    border: none;
-    padding: 12px 28px;
-    border-radius: 8px;
-    font-size: 1em;
-    cursor: pointer;
-    transition: none;
-    font-family: inherit;
-    white-space: nowrap;
-  }
-
-  /* 关卡2: 确认框 */
-  .dialog-box {
-    background: #fff;
-    color: #333;
-    border-radius: 8px;
-    padding: 20px;
-    width: 300px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-    text-align: left;
-  }
-  .dialog-box h3 { color: #333; margin-bottom: 10px; }
-  .dialog-box p { font-size: 0.9em; color: #666; margin-bottom: 15px; }
-  .dialog-buttons { display: flex; gap: 10px; justify-content: flex-end; }
-  .dialog-btn-yes { background: #e74c3c; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-family: inherit; }
-  .dialog-btn-no { background: #ecf0f1; color: #333; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-family: inherit; }
-
-  /* 进度条 */
-  .progress-bar-wrap {
-    background: #333;
-    border-radius: 20px;
-    height: 24px;
-    overflow: hidden;
-    margin: 15px 0;
-    position: relative;
-  }
-  .progress-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #e94560, #f39c12);
-    border-radius: 20px;
-    transition: width 0.3s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8em;
-    color: white;
-  }
-
-  /* 输入框 */
-  .captcha-input {
-    border: 2px solid #e94560;
-    background: rgba(255,255,255,0.1);
-    color: white;
-    padding: 10px 15px;
-    border-radius: 8px;
-    font-size: 1em;
-    width: 100%;
-    text-align: center;
-    margin-bottom: 10px;
-    font-family: inherit;
-  }
-
-  /* 滑块 */
-  .slider-container {
-    position: relative;
-    background: #333;
-    border-radius: 30px;
-    height: 50px;
-    margin: 20px 0;
-    overflow: hidden;
-  }
-  .slider-track {
-    position: absolute;
-    top: 0; left: 0;
-    height: 100%;
-    background: linear-gradient(90deg, #27ae60, #2ecc71);
-    border-radius: 30px;
-    transition: width 0.05s;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 5px;
-  }
-  .slider-thumb {
-    width: 44px;
-    height: 44px;
-    background: white;
-    border-radius: 50%;
-    cursor: grab;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2em;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-    position: relative;
-    z-index: 2;
-  }
-  .slider-label {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: #aaa;
-    font-size: 0.9em;
-    pointer-events: none;
-  }
-
-  /* 验证码图片区 */
-  .captcha-img {
-    background: #111;
-    padding: 15px;
-    border-radius: 8px;
-    font-size: 2em;
-    font-weight: bold;
-    letter-spacing: 8px;
-    color: #e94560;
-    font-style: italic;
-    text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
-    margin-bottom: 15px;
-    position: relative;
-    overflow: hidden;
-    display: inline-block;
-    min-width: 200px;
-  }
-
-  /* 迷宫 */
-  #maze-canvas {
-    border: 2px solid #e94560;
-    border-radius: 4px;
-  }
-
-  /* 记忆游戏 */
-  .memory-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 70px);
-    gap: 8px;
-    margin: 15px auto;
-    justify-content: center;
-  }
-  .memory-card {
-    width: 70px;
-    height: 70px;
-    background: #16213e;
-    border: 2px solid #0f3460;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.8em;
-    cursor: pointer;
-    transition: all 0.3s;
-  }
-  .memory-card.revealed { background: #0f3460; border-color: #e94560; }
-  .memory-card.matched { background: #27ae60; border-color: #2ecc71; }
-
-  /* 打字游戏 */
-  .typing-text {
-    background: #111;
-    padding: 15px;
-    border-radius: 8px;
-    font-family: monospace;
-    font-size: 1.1em;
-    letter-spacing: 2px;
-    color: #2ecc71;
-    margin-bottom: 15px;
-    line-height: 1.8;
-  }
-  .typing-text .typed { color: #27ae60; }
-  .typing-text .current { background: #e94560; color: white; border-radius: 3px; }
-  .typing-text .untyped { color: #555; }
-
-  /* 弹出广告 */
-  .ad-popup {
-    position: fixed;
-    background: white;
-    color: #333;
-    border-radius: 8px;
-    padding: 15px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-    z-index: 9999;
-    max-width: 200px;
-    text-align: center;
-    font-size: 0.85em;
-  }
-  .ad-popup .close-x {
-    position: absolute;
-    top: 3px; right: 6px;
-    cursor: pointer;
-    font-weight: bold;
-    color: #999;
-    font-size: 0.8em;
-  }
-
-  /* 数字键盘 */
-  .numpad {
-    display: grid;
-    grid-template-columns: repeat(3, 60px);
-    gap: 8px;
-    margin: 15px auto;
-    justify-content: center;
-  }
-  .numpad-btn {
-    width: 60px;
-    height: 60px;
-    background: #16213e;
-    border: 2px solid #0f3460;
-    border-radius: 8px;
-    color: white;
-    font-size: 1.3em;
-    cursor: pointer;
-    transition: all 0.15s;
-    font-family: inherit;
-  }
-  .numpad-btn:hover { background: #0f3460; }
-  .numpad-btn:active { transform: scale(0.95); }
-
-  /* 成功/失败屏幕 */
-  #result-screen {
-    display: none;
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0,0,0,0.9);
-    z-index: 99999;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    text-align: center;
-    animation: fadeIn 0.5s;
-  }
-  #result-screen h1 { font-size: 3em; margin-bottom: 15px; }
-  #result-screen p { color: #aaa; margin-bottom: 25px; font-size: 1.1em; }
-
-  /* 关卡切换动画 */
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes shake {
-    0%,100% { transform: translateX(0); }
-    10%,30%,50%,70%,90% { transform: translateX(-8px); }
-    20%,40%,60%,80% { transform: translateX(8px); }
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-  @keyframes float {
-    0%,100% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-  }
-
-  .shake { animation: shake 0.6s; }
-  .panel-anim { animation: fadeIn 0.4s ease; }
-
-  /* 选项按钮组 */
-  .choices { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px; }
-  .choice-btn {
-    background: #16213e;
-    border: 2px solid #0f3460;
-    color: #eee;
-    padding: 10px 20px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.95em;
-    font-family: inherit;
-    transition: all 0.2s;
-  }
-  .choice-btn:hover { background: #0f3460; border-color: #e94560; }
-
-  /* 终止屏幕（最终BOSS） */
-  #final-boss {
-    display: none;
+  /* ---------- 画布层 ---------- */
+  #stars, #fw {
     position: fixed;
     inset: 0;
-    background: #000;
-    z-index: 999999;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    display: block;
   }
-  #final-boss h1 {
-    font-size: 2.5em;
-    color: #e94560;
-    text-shadow: 0 0 30px #e94560;
-    animation: pulse 2s infinite;
-    margin-bottom: 20px;
-  }
-  #final-boss p { color: #888; margin-bottom: 30px; text-align: center; max-width: 500px; line-height: 1.8; }
+  #stars { z-index: 0; }
+  #fw    { z-index: 2; pointer-events: none; }
 
-  /* 屏幕振动 */
-  @keyframes screenShake {
-    0%,100% { transform: translate(0); }
-    10% { transform: translate(-5px, 5px); }
-    20% { transform: translate(5px, -5px); }
-    30% { transform: translate(-5px, -5px); }
-    40% { transform: translate(5px, 5px); }
-    50% { transform: translate(-3px, 3px); }
-    60% { transform: translate(3px, -3px); }
-  }
-
-  /* 胜利屏幕 */
-  #victory-screen {
-    display: none;
+  /* ---------- 城市剪影 ---------- */
+  #skyline {
     position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: min(30vh, 260px);
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  #skyline::after {
+    content: '';
+    position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, #1a1a2e, #16213e);
-    z-index: 999999;
+    background: linear-gradient(to top,
+                rgba(70, 120, 230, .20), transparent 65%);
+  }
+  .building {
+    position: absolute;
+    bottom: 0;
+    background: linear-gradient(180deg, #070b18 0%, #03050d 100%);
+    border-radius: 3px 3px 0 0;
+    box-shadow: inset 0 0 0 1px rgba(100, 140, 220, .07);
+  }
+  .building::after {
+    content: '';
+    position: absolute;
+    inset: 9px 5px 0 5px;
+    background-image: radial-gradient(circle,
+                      rgba(255, 214, 140, .55) 0 2px, transparent 2.6px);
+    background-size: 11px 15px;
+    opacity: .5;
+  }
+
+  /* ---------- 主体内容 ---------- */
+  .content {
+    position: relative;
+    z-index: 5;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    flex-direction: column;
+    gap: clamp(14px, 3.2vh, 30px);
+    padding: 24px;
     text-align: center;
+    transition: opacity .7s ease, transform .7s ease, filter .7s ease;
   }
-  #victory-screen h1 { font-size: 3em; color: #ffd700; text-shadow: 0 0 30px #ffd700; margin-bottom: 15px; }
-  #victory-screen .trophy { font-size: 5em; animation: float 3s infinite; margin-bottom: 20px; }
-  .star { color: #ffd700; font-size: 2em; }
-
-  /* confetti */
-  .confetti-piece {
-    position: fixed;
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
-    animation: confettiFall linear forwards;
-    z-index: 9999999;
-    pointer-events: none;
-  }
-  @keyframes confettiFall {
-    0% { top: -10px; opacity: 1; transform: rotate(0deg) translateX(0); }
-    100% { top: 110vh; opacity: 0; transform: rotate(720deg) translateX(var(--drift)); }
+  .content.hidden {
+    opacity: 0;
+    transform: scale(.94);
+    filter: blur(8px);
   }
 
-  #level-badge {
-    position: fixed;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%) scale(0);
-    background: #e94560;
-    color: white;
-    font-size: 1.5em;
-    padding: 20px 40px;
-    border-radius: 50px;
-    z-index: 888888;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    pointer-events: none;
+  .eyebrow {
+    font-size: clamp(.78rem, 2vw, 1rem);
+    letter-spacing: .42em;
+    text-indent: .42em;
+    color: rgba(255, 255, 255, .45);
+    font-weight: 500;
   }
-  #level-badge.show { transform: translate(-50%, -50%) scale(1); }
+  .eyebrow .arrow {
+    color: rgba(255, 210, 130, .85);
+    margin: 0 .35em;
+  }
 
-  .tip-text { font-size: 0.8em; color: #777; margin-top: 8px; }
+  h1 {
+    font-size: clamp(1.5rem, 5.2vw, 3rem);
+    font-weight: 800;
+    letter-spacing: .26em;
+    text-indent: .26em;
+    background: linear-gradient(180deg, #ffffff 25%, #ffdd9a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 28px rgba(255, 200, 110, .38));
+  }
 
-  /* 鼠标追踪层 */
-  #mouse-layer {
+  /* ---------- 倒计时卡片 ---------- */
+  .clock {
+    display: flex;
+    gap: clamp(8px, 1.8vw, 18px);
+    align-items: stretch;
+  }
+  .unit {
+    min-width: clamp(62px, 15vw, 116px);
+    padding: clamp(11px, 2vw, 20px) clamp(9px, 1.6vw, 16px);
+    border-radius: 18px;
+    background: linear-gradient(180deg,
+                rgba(255, 255, 255, .10), rgba(255, 255, 255, .025));
+    border: 1px solid rgba(255, 255, 255, .13);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, .40),
+                inset 0 1px 0 rgba(255, 255, 255, .16);
+  }
+  .num {
+    font-size: clamp(1.9rem, 7.2vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    color: #fff;
+    text-shadow: 0 0 22px rgba(120, 180, 255, .55);
+  }
+  .label {
+    margin-top: .55em;
+    font-size: clamp(.62rem, 1.7vw, .82rem);
+    letter-spacing: .28em;
+    text-indent: .28em;
+    color: rgba(255, 255, 255, .5);
+  }
+
+  @keyframes tickIn {
+    from { transform: translateY(-26%) scale(1.13); opacity: .3; }
+    to   { transform: none; opacity: 1; }
+  }
+  .num.tick { animation: tickIn .46s cubic-bezier(.22, 1, .36, 1); }
+
+  /* ---------- 提示 ---------- */
+  .hint {
+    font-size: clamp(.72rem, 1.9vw, .92rem);
+    letter-spacing: .12em;
+    color: rgba(255, 255, 255, .42);
+    animation: breathe 3.4s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: .38; }
+    50%      { opacity: .85; }
+  }
+
+  /* ---------- 跨年庆祝层 ---------- */
+  .celebrate {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2.5vh, 22px);
+    padding: 24px;
+    text-align: center;
     pointer-events: none;
+    opacity: 0;
+    transform: scale(.88);
+    transition: opacity .9s ease, transform .9s cubic-bezier(.22, 1, .36, 1);
+  }
+  .celebrate.on {
+    opacity: 1;
+    transform: none;
+  }
+  .celebrate h2 {
+    font-size: clamp(2rem, 10vw, 5.6rem);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: .06em;
+    background: linear-gradient(120deg, #fff 0%, #ffd98a 45%, #ff9ecf 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 40px rgba(255, 190, 120, .55));
+    animation: pop .9s cubic-bezier(.2, 1.4, .4, 1) both;
+  }
+  @keyframes pop {
+    from { transform: scale(.7); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+  }
+  .celebrate .year {
+    font-size: clamp(3.4rem, 17vw, 9rem);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(120, 190, 255, .8),
+                 0 0 90px rgba(255, 160, 220, .55);
+    animation: pop .9s .12s cubic-bezier(.2, 1.4, .4, 1) both;
+  }
+  .celebrate p {
+    font-size: clamp(.8rem, 2.4vw, 1.1rem);
+    letter-spacing: .16em;
+    color: rgba(255, 255, 255, .68);
+    animation: pop .9s .25s cubic-bezier(.2, 1.4, .4, 1) both;
+  }
+
+  @media (max-width: 400px) {
+    .clock { gap: 7px; }
+    .unit { border-radius: 14px; }
   }
 </style>
 </head>
 <body>
 
-<div id="game-container">
+  <canvas id="stars"></canvas>
+  <canvas id="fw"></canvas>
+  <div id="skyline"></div>
 
-  <!-- 标题界面 -->
-  <div id="title-screen">
-    <h1>🗑️ 卸载模拟器</h1>
-    <p style="font-size:1.3em; color:#e94560;">你永远卸不掉我！</p>
-    <p>20个丧心病狂的关卡，体验最反人类的卸载阻挠</p>
-    <p style="margin-top:5px; color:#666; font-size:0.9em;">（本游戏纯属娱乐，现实中请使用正规卸载方式）</p>
-    <br>
-    <button class="btn" onclick="startGame()">🚀 开始卸载！</button>
-  </div>
-
-  <!-- 关卡界面 -->
-  <div id="level-screen">
-    <div id="hud">
-      <div class="level-info" id="hud-level">关卡 1/20</div>
-      <div id="hud-title" style="color:#eee; font-size:0.9em;"></div>
-      <div class="score-info">得分: <span id="hud-score">0</span></div>
+  <main class="content" id="content">
+    <div class="eyebrow">
+      <span id="curYear">2026</span>
+      <span class="arrow">→</span>
+      <span id="nextYear">2027</span>
     </div>
-    <div id="level-content"></div>
-  </div>
 
-  <!-- 关卡过渡标牌 -->
-  <div id="level-badge">🎉 通关！</div>
+    <h1>新年倒计时</h1>
 
-  <!-- 结果屏幕（失败） -->
-  <div id="result-screen">
-    <h1 id="result-title">😈</h1>
-    <p id="result-msg"></p>
-    <div style="display:flex; gap:15px;">
-      <button class="btn" onclick="retryLevel()">🔄 再试一次</button>
-      <button class="btn btn-gray" onclick="showTitle()">🏠 主菜单</button>
+    <div class="clock">
+      <div class="unit"><div class="num" id="d">00</div><div class="label">天</div></div>
+      <div class="unit"><div class="num" id="h">00</div><div class="label">时</div></div>
+      <div class="unit"><div class="num" id="m">00</div><div class="label">分</div></div>
+      <div class="unit"><div class="num" id="s">00</div><div class="label">秒</div></div>
     </div>
+
+    <p class="hint">✨ 点击屏幕任意位置，点亮一朵烟花</p>
+  </main>
+
+  <div class="celebrate" id="celebrate">
+    <h2>HAPPY NEW YEAR</h2>
+    <div class="year" id="celebYear">2027</div>
+    <p>愿新的一年，所求皆如愿，所行化坦途</p>
   </div>
-
-  <!-- 最终BOSS -->
-  <div id="final-boss">
-    <div style="font-size:5em; animation: float 2s infinite; margin-bottom:20px;">😈</div>
-    <h1>我永远不会被卸载！</h1>
-    <p>你以为你赢了？<br>我已经在你的系统里复制了 9999 份自己<br>并写入了启动项、注册表、BIOS……<br>就连你的梦里也有我！</p>
-    <button class="btn" onclick="startFinalBattle()">💪 最终决战！</button>
-  </div>
-
-  <!-- 胜利界面 -->
-  <div id="victory-screen">
-    <div class="trophy">🏆</div>
-    <h1>你真的做到了！</h1>
-    <p style="color:#aaa; max-width:500px; line-height:1.8;">
-      恭喜你突破了20层反人类防线，成功"卸载"了这个软件！<br>
-      你的耐心与毅力令人钦佩 👏
-    </p>
-    <div class="star">⭐⭐⭐⭐⭐</div>
-    <p style="color:#ffd700; font-size:1.2em; margin-top:10px;">最终得分: <span id="final-score">0</span></p>
-    <br>
-    <button class="btn" onclick="showTitle(); resetGame();" style="background:linear-gradient(135deg,#f39c12,#e67e22);">🔄 再玩一次</button>
-  </div>
-
-</div>
-
-<!-- 鼠标追踪层（用于部分关卡） -->
-<div id="mouse-layer"></div>
 
 <script>
-// ============================================
-//  游戏核心状态
-// ============================================
-let currentLevel = 0;
-let score = 0;
-let lives = 3;
-let levelTimers = [];
-let levelIntervals = [];
-let levelRAF = null;
-let adTimers = [];
+(() => {
+  'use strict';
 
-const levels = [
-  // 关卡1 ~ 20
-  { title: "逃跑的按钮", fn: level1 },
-  { title: "无限确认框", fn: level2 },
-  { title: "假进度条", fn: level3 },
-  { title: "滑动解锁", fn: level4 },
-  { title: "人机验证码", fn: level5 },
-  { title: "弹窗地狱", fn: level6 },
-  { title: "错误选项", fn: level7 },
-  { title: "打字挑战", fn: level8 },
-  { title: "记忆配对", fn: level9 },
-  { title: "暗黑倒计时", fn: level10 },
-  { title: "隐身按钮", fn: level11 },
-  { title: "旋转挑战", fn: level12 },
-  { title: "数学验证", fn: level13 },
-  { title: "情感绑架", fn: level14 },
-  { title: "迷宫逃脱", fn: level15 },
-  { title: "像素点击", fn: level16 },
-  { title: "双手配合", fn: level17 },
-  { title: "反向操作", fn: level18 },
-  { title: "终极障碍", fn: level19 },
-  { title: "最后决战", fn: level20 },
-];
+  /* ======================= 基础工具 ======================= */
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = arr => arr[(Math.random() * arr.length) | 0];
 
-// 调试函数：在浏览器控制台输入 skipToLevel(6) 可直接跳到第6关
-function skipToLevel(n) {
-  currentLevel = n - 1;
-  document.getElementById('title-screen').style.display = 'none';
-  document.getElementById('level-screen').style.display = 'flex';
-  document.getElementById('result-screen').style.display = 'none';
-  loadLevel(currentLevel);
-}
+  const PALETTE = [
+    [255,  77, 109], [255, 209, 102], [  6, 214, 160], [ 76, 201, 240],
+    [179, 136, 255], [255, 159,  28], [255, 122, 217], [124, 245, 255],
+    [255, 236, 179], [ 94, 255, 168]
+  ];
 
-function startGame() {
-  currentLevel = 0;
-  score = 0;
-  lives = 3;
-  document.getElementById('title-screen').style.display = 'none';
-  document.getElementById('level-screen').style.display = 'flex';
-  document.getElementById('result-screen').style.display = 'none';
-  loadLevel(currentLevel);
-}
+  /* ======================= 画布初始化 ======================= */
+  const starsCv  = document.getElementById('stars');
+  const fwCv     = document.getElementById('fw');
+  const starsCtx = starsCv.getContext('2d');
+  const ctx      = fwCv.getContext('2d');
 
-function resetGame() {
-  document.getElementById('victory-screen').style.display = 'none';
-  document.getElementById('final-boss').style.display = 'none';
-}
+  let W = 0, H = 0, DPR = 1;
 
-function showTitle() {
-  clearAllTimers();
-  document.getElementById('result-screen').style.display = 'none';
-  document.getElementById('level-screen').style.display = 'none';
-  document.getElementById('victory-screen').style.display = 'none';
-  document.getElementById('final-boss').style.display = 'none';
-  document.getElementById('title-screen').style.display = 'block';
-  document.body.style.transform = '';
-  document.body.style.filter = '';
-  removeAllAds();
-}
+  const particles = [];
+  const rockets   = [];
+  const flashes   = [];
 
-function clearAllTimers() {
-  levelTimers.forEach(clearTimeout);
-  levelIntervals.forEach(clearInterval);
-  levelTimers = [];
-  levelIntervals = [];
-  if (levelRAF) { cancelAnimationFrame(levelRAF); levelRAF = null; }
-  // 清除事件监听器
-  if (window._currentKeyHandler) {
-    document.removeEventListener('keydown', window._currentKeyHandler);
-    window._currentKeyHandler = null;
-  }
-}
+  /* ======================= 星空 ======================= */
+  function drawStars() {
+    starsCtx.clearRect(0, 0, W, H);
+    const count = Math.floor((W * H) / 5200);
 
-function removeAllAds() {
-  document.querySelectorAll('.ad-popup, .ad-popup-l6').forEach(el => el.remove());
-  adTimers.forEach(clearTimeout);
-  adTimers = [];
-}
+    for (let i = 0; i < count; i++) {
+      const x = Math.random() * W;
+      const y = Math.random() * H * 0.88;
+      const r = Math.random() * 1.25 + 0.25;
+      const a = Math.random() * 0.65 + 0.15;
 
-function loadLevel(idx) {
-  clearAllTimers();
-  removeAllAds();
-  document.body.style.transform = '';
-  document.body.style.filter = '';
-  document.body.style.cursor = '';
+      starsCtx.beginPath();
+      starsCtx.arc(x, y, r, 0, Math.PI * 2);
 
-  const lvl = levels[idx];
-  document.getElementById('hud-level').textContent = `关卡 ${idx+1}/20`;
-  document.getElementById('hud-title').textContent = lvl.title;
-  document.getElementById('hud-score').textContent = score;
-
-  const content = document.getElementById('level-content');
-  content.innerHTML = '';
-  lvl.fn(content);
-}
-
-function nextLevel() {
-  clearAllTimers();
-  removeAllAds();
-  score += (20 - currentLevel) * 50 + 200;
-  document.getElementById('hud-score').textContent = score;
-
-  // 关卡过渡提示
-  const badge = document.getElementById('level-badge');
-  const msgs = ['🎉 关卡完成！', '💪 继续！', '🔥 牛！', '😤 还有更难的！', '👏 厉害！'];
-  badge.textContent = msgs[Math.floor(Math.random() * msgs.length)];
-  badge.classList.add('show');
-  levelTimers.push(setTimeout(() => {
-    badge.classList.remove('show');
-    currentLevel++;
-    if (currentLevel === 19) {
-      // 最后一关前放BOSS过渡
-      showFinalBoss();
-    } else if (currentLevel >= levels.length) {
-      showVictory();
-    } else {
-      loadLevel(currentLevel);
+      // 少量彩色星星
+      if (Math.random() < 0.12) {
+        const c = pick(PALETTE);
+        starsCtx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+      } else {
+        starsCtx.fillStyle = `rgba(255,255,255,${a})`;
+      }
+      starsCtx.fill();
     }
-  }, 1000));
-}
 
-function showFinalBoss() {
-  document.getElementById('final-boss').style.display = 'flex';
-}
-
-function startFinalBattle() {
-  document.getElementById('final-boss').style.display = 'none';
-  loadLevel(19);
-}
-
-function showVictory() {
-  for (let i = 0; i < 80; i++) {
-    levelTimers.push(setTimeout(() => spawnConfetti(), i * 50));
-  }
-  document.getElementById('final-score').textContent = score + 9999;
-  document.getElementById('victory-screen').style.display = 'flex';
-}
-
-function spawnConfetti() {
-  const c = document.createElement('div');
-  c.className = 'confetti-piece';
-  c.style.left = Math.random() * 100 + 'vw';
-  c.style.background = `hsl(${Math.random()*360},80%,60%)`;
-  c.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
-  c.style.setProperty('--drift', (Math.random() * 200 - 100) + 'px');
-  document.body.appendChild(c);
-  setTimeout(() => c.remove(), 4000);
-}
-
-function failLevel(msg) {
-  document.getElementById('result-title').textContent = '😈 失败！';
-  document.getElementById('result-msg').textContent = msg || '就知道你卸不掉我！再试试？';
-  document.getElementById('result-screen').style.display = 'flex';
-}
-
-function retryLevel() {
-  document.getElementById('result-screen').style.display = 'none';
-  loadLevel(currentLevel);
-}
-
-function makePanel(title, desc, extra) {
-  return `<div class="level-panel panel-anim">
-    <div class="level-title">${title}</div>
-    <div class="level-desc">${desc}</div>
-    ${extra || ''}
-  </div>`;
-}
-
-// ============================================
-//  关卡1: 逃跑的按钮
-// ============================================
-function level1(container) {
-  container.innerHTML = makePanel(
-    '😏 关卡 1 · 逃跑的按钮',
-    '点击"确认卸载"按钮。听起来很简单？',
-    `<div id="l1-arena" style="position:relative;width:100%;height:200px;overflow:hidden;background:rgba(0,0,0,0.3);border-radius:12px;margin-top:10px;">
-       <button id="moving-btn" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#e94560,#c0392b);color:white;border:none;padding:12px 24px;border-radius:8px;font-size:1em;cursor:pointer;font-family:inherit;" onclick="nextLevel()">✅ 确认卸载</button>
-     </div>
-     <p class="tip-text">💡 试试看能不能点到它</p>`
-  );
-
-  const btn = document.getElementById('moving-btn');
-  const arena = document.getElementById('l1-arena');
-  let speed = { x: 3, y: 2 };
-  let pos = { x: 150, y: 80 };
-
-  function moveBtn() {
-    const aw = arena.clientWidth - btn.offsetWidth;
-    const ah = arena.clientHeight - btn.offsetHeight;
-    pos.x += speed.x;
-    pos.y += speed.y;
-    if (pos.x <= 0 || pos.x >= aw) speed.x *= -1;
-    if (pos.y <= 0 || pos.y >= ah) speed.y *= -1;
-    btn.style.left = Math.max(0, Math.min(aw, pos.x)) + 'px';
-    btn.style.top = Math.max(0, Math.min(ah, pos.y)) + 'px';
-    btn.style.transform = '';
-    levelRAF = requestAnimationFrame(moveBtn);
+    // 几颗亮星带光晕
+    for (let i = 0; i < 14; i++) {
+      const x = Math.random() * W;
+      const y = Math.random() * H * 0.7;
+      const g = starsCtx.createRadialGradient(x, y, 0, x, y, rand(6, 14));
+      g.addColorStop(0, 'rgba(255,255,255,.55)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      starsCtx.fillStyle = g;
+      starsCtx.beginPath();
+      starsCtx.arc(x, y, 14, 0, Math.PI * 2);
+      starsCtx.fill();
+    }
   }
 
-  btn.addEventListener('mouseover', () => {
-    speed.x = (Math.random() > 0.5 ? 1 : -1) * (5 + Math.random() * 3);
-    speed.y = (Math.random() > 0.5 ? 1 : -1) * (4 + Math.random() * 3);
+  /* ======================= 城市剪影 ======================= */
+  function buildSkyline() {
+    const el = document.getElementById('skyline');
+    el.innerHTML = '';
+    const width = window.innerWidth;
+    let x = -30;
+
+    while (x < width + 40) {
+      const bw = rand(32, 88);
+      const bh = rand(38, 195);
+
+      const b = document.createElement('div');
+      b.className = 'building';
+      b.style.left   = x + 'px';
+      b.style.width  = bw + 'px';
+      b.style.height = bh + 'px';
+
+      // 随机窗口密度，制造城市灯火感
+      const a = document.createElement('style');
+      b.style.setProperty('--op', (rand(0.28, 0.72)).toFixed(2));
+      b.querySelectorAll && 0;
+      b.style.opacity = '1';
+
+      el.appendChild(b);
+      x += bw + rand(2, 16);
+    }
+
+    // 用 CSS 变量控制窗格亮度
+    const sheet = document.getElementById('skyStyle') || (() => {
+      const s = document.createElement('style');
+      s.id = 'skyStyle';
+      document.head.appendChild(s);
+      return s;
+    })();
+    sheet.textContent = `.building::after { opacity: .5; }`;
+  }
+
+  /* ======================= 尺寸自适应 ======================= */
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+
+    fwCv.width  = Math.floor(W * DPR);
+    fwCv.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    starsCv.width  = Math.floor(W * DPR);
+    starsCv.height = Math.floor(H * DPR);
+    starsCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    drawStars();
+    buildSkyline();
+  }
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 150);
   });
 
-  levelRAF = requestAnimationFrame(moveBtn);
-}
+  /* ======================= 烟花：升空 ======================= */
+  function launchRocket(tx, ty, color) {
+    const x       = (tx === undefined) ? rand(W * 0.12, W * 0.88) : tx;
+    const targetY = (ty === undefined) ? rand(H * 0.10, H * 0.48) : ty;
+    const c       = color || pick(PALETTE);
 
-// ============================================
-//  关卡2: 无限确认框
-// ============================================
-function level2(container) {
-  let count = 0;
-  const total = 5;
+    const g    = 0.115;
+    const dist = Math.max(80, H + 10 - targetY);
+    const vy   = -Math.sqrt(2 * g * dist);
 
-  function render() {
-    if (count >= total) {
-      nextLevel();
-      return;
-    }
-    const dialogs = [
-      { title: '确定要卸载吗？', msg: '卸载后所有数据将会消失！真的确定吗？', yes: '是的', no: '算了' },
-      { title: '再想想？', msg: '我陪伴了你 1826 天，你真的忍心吗？😢', yes: '忍心', no: '不卸了' },
-      { title: '最后确认', msg: '卸载后你可能会后悔的，真的要继续吗？', yes: '继续', no: '放弃' },
-      { title: '好吧……', msg: '那我删除你的使用记录吗？这是不可逆的！', yes: '删除', no: '保留' },
-      { title: '即将卸载', msg: `已处理 ${count}/5 步，点击"执行"完成最后一步`, yes: '执行', no: '取消' },
-    ];
-    const d = dialogs[count] || dialogs[4];
-
-    container.innerHTML = makePanel(
-      `😭 关卡 2 · 无限确认框 (${count+1}/${total})`,
-      '每次点击"确认"都会弹出新的确认框，坚持到底！',
-      `<div class="dialog-box" id="dialog-${count}">
-        <h3>${d.title}</h3>
-        <p>${d.msg}</p>
-        <div class="dialog-buttons">
-          <button class="dialog-btn-no" id="no-btn-${count}">${d.no}</button>
-          <button class="dialog-btn-yes" id="yes-btn-${count}">${d.yes}</button>
-        </div>
-      </div>`
-    );
-    
-    // 添加事件监听器
-    document.getElementById(`yes-btn-${count}`).addEventListener('click', () => {
-      count++;
-      render();
-    });
-    
-    document.getElementById(`no-btn-${count}`).addEventListener('click', () => {
-      failLevel('哈哈，你点了取消！弱鸡！');
-    });
-  }
-  render();
-}
-
-// ============================================
-//  关卡3: 假进度条
-// ============================================
-function level3(container) {
-  let prog = 0;
-  let resets = 0;
-
-  container.innerHTML = makePanel(
-    '⏳ 关卡 3 · 假进度条',
-    '耐心等待进度条走完……如果它真的会走完的话。',
-    `<div class="progress-bar-wrap">
-       <div class="progress-bar-fill" id="prog-fill" style="width:0%">0%</div>
-     </div>
-     <p id="prog-msg" style="color:#aaa; font-size:0.9em;">正在准备卸载...</p>
-     <p class="tip-text" id="prog-tip"></p>`
-  );
-
-  const messages = [
-    '正在准备卸载...', '正在检查依赖项...', '正在备份重要数据...',
-    '哎，算了，重新开始吧', '正在检查许可证...', '加载中...',
-    '即将完成...', '99%? 让我想想...',
-  ];
-
-  const fill = document.getElementById('prog-fill');
-  const msg = document.getElementById('prog-msg');
-
-  let msgIdx = 0;
-  const iv = setInterval(() => {
-    prog += Math.random() * 3;
-    if (prog >= 99 && resets < 2) {
-      resets++;
-      prog = Math.random() * 20;
-      msg.textContent = '发现错误，重新开始！';
-      document.getElementById('prog-tip').textContent = `(已被重置 ${resets} 次)`;
-      fill.style.background = '#e74c3c';
-      setTimeout(() => { fill.style.background = 'linear-gradient(90deg,#e94560,#f39c12)'; }, 500);
-    } else if (prog >= 100) {
-      prog = 100;
-      fill.style.width = '100%';
-      fill.textContent = '100%';
-      msg.textContent = '卸载完成！';
-      clearInterval(iv);
-      setTimeout(nextLevel, 800);
-      return;
-    }
-    fill.style.width = prog + '%';
-    fill.textContent = Math.floor(prog) + '%';
-    if (Math.random() < 0.1) {
-      msgIdx = (msgIdx + 1) % messages.length;
-      msg.textContent = messages[msgIdx];
-    }
-  }, 100);
-
-  levelIntervals.push(iv);
-}
-
-// ============================================
-//  关卡4: 滑动解锁
-// ============================================
-function level4(container) {
-  container.innerHTML = makePanel(
-    '👆 关卡 4 · 滑动解锁',
-    '将滑块拖到最右端以确认卸载。',
-    `<div class="slider-container" id="slider-wrap">
-       <div class="slider-track" id="slider-track" style="width:44px;">
-         <div class="slider-thumb" id="slider-thumb">▶</div>
-       </div>
-       <div class="slider-label" id="slider-label">← 向右滑动卸载</div>
-     </div>
-     <p class="tip-text" id="slider-tip">拖动滑块</p>`
-  );
-
-  const wrap = document.getElementById('slider-wrap');
-  const track = document.getElementById('slider-track');
-  const thumb = document.getElementById('slider-thumb');
-  const label = document.getElementById('slider-label');
-  const tip = document.getElementById('slider-tip');
-
-  let dragging = false;
-  let startX = 0;
-  let startLeft = 0;
-  let tries = 0;
-
-  thumb.addEventListener('mousedown', (e) => {
-    dragging = true;
-    startX = e.clientX;
-    startLeft = track.offsetWidth;
-    e.preventDefault();
-  });
-  thumb.addEventListener('touchstart', (e) => {
-    dragging = true;
-    startX = e.touches[0].clientX;
-    startLeft = track.offsetWidth;
-    e.preventDefault();
-  }, { passive: false });
-
-  document.addEventListener('mousemove', onMove);
-  document.addEventListener('touchmove', onTouchMove, { passive: false });
-  document.addEventListener('mouseup', onUp);
-  document.addEventListener('touchend', onUp);
-
-  function onMove(e) {
-    if (!dragging) return;
-    const dx = e.clientX - startX;
-    update(dx);
-  }
-  function onTouchMove(e) {
-    if (!dragging) return;
-    const dx = e.touches[0].clientX - startX;
-    update(dx);
-    e.preventDefault();
-  }
-  function update(dx) {
-    const maxW = wrap.offsetWidth;
-    const newW = Math.max(44, Math.min(maxW, startLeft + dx));
-    track.style.width = newW + 'px';
-    const pct = (newW - 44) / (maxW - 44);
-    if (pct > 0.3) label.style.opacity = '0';
-    else label.style.opacity = '1';
-  }
-  function onUp() {
-    if (!dragging) return;
-    dragging = false;
-    const maxW = wrap.offsetWidth;
-    const pct = (track.offsetWidth - 44) / (maxW - 44);
-    if (pct >= 0.95) {
-      tries++;
-      if (tries < 2) {
-        tip.textContent = '😏 差一点！再滑一次确认？';
-        tip.style.color = '#e94560';
-        // 弹回
-        track.style.width = '44px';
-        label.style.opacity = '1';
-      } else {
-        nextLevel();
-      }
-    } else {
-      track.style.width = '44px';
-      label.style.opacity = '1';
-    }
-  }
-}
-
-// ============================================
-//  关卡5: 验证码
-// ============================================
-function level5(container) {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-  function genCode() {
-    let s = '';
-    for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
-    return s;
-  }
-  let code = genCode();
-  let attempts = 0;
-
-  function render() {
-    container.innerHTML = makePanel(
-      '🤖 关卡 5 · 人机验证',
-      '输入图片中的验证码以证明你是人类。（区分大小写）',
-      `<div class="captcha-img" id="captcha-display">${renderCaptcha(code)}</div>
-       <input class="captcha-input" id="captcha-input" placeholder="输入验证码" maxlength="6" autocomplete="off">
-       <div style="display:flex;gap:10px;justify-content:center;">
-         <button class="btn" id="check-btn">✅ 提交</button>
-         <button class="btn btn-gray" id="refresh-btn">🔄 换一张</button>
-       </div>
-       <p class="tip-text" id="cap-tip">注意区分大小写和相似字符</p>`
-    );
-    
-    // 添加事件监听器
-    document.getElementById('check-btn').addEventListener('click', () => {
-      const val = document.getElementById('captcha-input').value;
-      if (val === code) {
-        nextLevel();
-      } else {
-        attempts++;
-        code = genCode();
-        document.getElementById('captcha-display').innerHTML = renderCaptcha(code);
-        document.getElementById('captcha-input').value = '';
-        document.getElementById('cap-tip').textContent = `❌ 错误！已刷新验证码（第${attempts}次错误）`;
-        document.getElementById('cap-tip').style.color = '#e94560';
-      }
-    });
-    
-    document.getElementById('refresh-btn').addEventListener('click', () => {
-      code = genCode();
-      document.getElementById('captcha-display').innerHTML = renderCaptcha(code);
-      document.getElementById('captcha-input').value = '';
+    rockets.push({
+      x, y: H + 10, px: x, py: H + 10,
+      vx: rand(-0.8, 0.8),
+      vy, g, targetY,
+      color: c
     });
   }
 
-  function renderCaptcha(c) {
-    // 用span给每个字符加随机样式
-    return c.split('').map(ch => {
-      const rot = (Math.random() * 30 - 15).toFixed(0);
-      const color = `hsl(${Math.random()*360},70%,70%)`;
-      return `<span style="display:inline-block;transform:rotate(${rot}deg);color:${color};font-size:${28+Math.random()*10}px;">${ch}</span>`;
-    }).join('');
-  }
+  /* ======================= 烟花：爆炸 ======================= */
+  function explode(x, y, color) {
+    const count = Math.floor(rand(62, 132));
+    const base  = rand(3.2, 6.6);
 
-  render();
-}
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = base * (0.22 + Math.pow(Math.random(), 0.55));
 
-// ============================================
-//  关卡6: 弹窗地狱
-// ============================================
-function level6(container) {
-  const target = 8;
-  // 用一个对象持有状态，避免闭包陷阱
-  const state = { closed: 0, done: false, iv: null };
+      // 30% 概率混入第二种颜色，增加层次
+      const c = (Math.random() < 0.3) ? pick(PALETTE) : color;
 
-  container.innerHTML = makePanel(
-    '💥 关卡 6 · 弹窗地狱',
-    `关闭所有弹窗！当前: <span id="ad-counter">0</span>/${target}`,
-    `<div style="text-align:center;margin-top:20px;">
-       <p style="color:#aaa;">正在努力消灭广告...</p>
-       <div class="progress-bar-wrap" style="margin-top:15px;">
-         <div class="progress-bar-fill" id="ad-prog" style="width:0%">0/${target}</div>
-       </div>
-     </div>`
-  );
-
-  const adTexts = [
-    '🎁 恭喜中奖！点我领取！', '💊 秘密减肥药，有效！',
-    '📱 手机变卡？一键加速！', '💰 月入百万，看我操作',
-    '⚠️ 病毒警告！立即处理！', '🎰 今日运势极佳，把握机会',
-    '😱 你的邻居…（点击查看）', '🚀 软件已过期，立即续费',
-  ];
-
-  function closeAd(adEl) {
-    if (!adEl.parentNode) return; // 防止重复关闭
-    adEl.remove();
-    state.closed++;
-    const counter = document.getElementById('ad-counter');
-    if (counter) counter.textContent = state.closed;
-    const prog = document.getElementById('ad-prog');
-    if (prog) {
-      prog.style.width = (state.closed / target * 100) + '%';
-      prog.textContent = state.closed + '/' + target;
-    }
-    if (state.closed >= target && !state.done) {
-      state.done = true;
-      if (state.iv) { clearInterval(state.iv); state.iv = null; }
-      setTimeout(nextLevel, 500);
-    }
-  }
-
-  function spawnAd() {
-    if (state.done || state.closed >= target) return;
-    // 最多同时显示6个
-    if (document.querySelectorAll('.ad-popup-l6').length >= 6) return;
-
-    const ad = document.createElement('div');
-    ad.className = 'ad-popup ad-popup-l6';
-    // 关键：内联样式完整写死，不依赖CSS类
-    ad.style.cssText = [
-      'position:fixed',
-      'background:#fff',
-      'color:#333',
-      'border-radius:8px',
-      'padding:15px',
-      'box-shadow:0 10px 40px rgba(0,0,0,0.6)',
-      'z-index:99999',
-      'max-width:200px',
-      'min-width:150px',
-      'text-align:center',
-      'font-size:14px',
-      'font-family:inherit',
-      'top:' + (Math.random() * 55 + 10) + 'vh',
-      'left:' + (Math.random() * 65 + 5) + 'vw',
-    ].join(';');
-
-    const txt = adTexts[Math.floor(Math.random() * adTexts.length)];
-    ad.innerHTML =
-      '<div style="position:relative;padding-top:10px;">' +
-        '<span style="position:absolute;top:-8px;right:-4px;cursor:pointer;font-weight:bold;color:#999;font-size:16px;line-height:1;padding:4px 6px;" class="l6-close">✕</span>' +
-        '<p style="font-weight:bold;margin:8px 0 10px;font-size:13px;">' + txt + '</p>' +
-        '<button style="background:#e94560;color:white;border:none;padding:6px 14px;border-radius:4px;cursor:pointer;font-size:13px;font-family:inherit;" class="l6-close-btn">关闭</button>' +
-      '</div>';
-
-    ad.querySelector('.l6-close').addEventListener('click', function() { closeAd(ad); });
-    ad.querySelector('.l6-close-btn').addEventListener('click', function() { closeAd(ad); });
-
-    document.body.appendChild(ad);
-  }
-
-  // 立即弹出3个，然后每1.5秒弹一个
-  spawnAd();
-  var t1 = setTimeout(spawnAd, 400);
-  var t2 = setTimeout(spawnAd, 800);
-  levelTimers.push(t1, t2);
-
-  state.iv = setInterval(function() {
-    if (!state.done) spawnAd();
-  }, 1500);
-  levelIntervals.push(state.iv);
-}
-
-// ============================================
-//  关卡7: 错误选项（哪个是真的"卸载"？）
-// ============================================
-function level7(container) {
-  let round = 0;
-  const total = 4;
-
-  const rounds = [
-    {
-      q: '请选择"卸载"选项：',
-      options: ['卸载', '卸 载', '卸\u200b载', '卸​载'],
-      correct: 0,
-    },
-    {
-      q: '点击正确的卸载按钮（按钮颜色不同，小心！）：',
-      options: ['✅ 卸载', '✅ 卸载', '✅ 卸载', '✅ 卸载'],
-      correct: 2,
-      style: [
-        'background:#c0392b',
-        'background:#922b21',
-        'background:#e94560',
-        'background:#7b241c',
-      ],
-    },
-    {
-      q: '哪个按钮会真正触发卸载？（注意文字方向）',
-      options: ['载卸', '卸载', '裁卸', '卸戴'],
-      correct: 1,
-    },
-    {
-      q: '第 4 步：完成最终确认',
-      options: ['取消卸载', '保留软件', '确认卸载', '暂不处理'],
-      correct: 2,
-    },
-  ];
-
-  function render() {
-    if (round >= total) { nextLevel(); return; }
-    const r = rounds[round];
-    let btnsHtml = '';
-    for (let i = 0; i < r.options.length; i++) {
-      const st = r.style ? r.style[i] : '';
-      btnsHtml += `<button class="choice-btn" style="${st}" data-idx="${i}">${r.options[i]}</button>`;
-    }
-
-    container.innerHTML = makePanel(
-      `🎭 关卡 7 · 错误选项 (${round+1}/${total})`,
-      r.q,
-      `<div class="choices">${btnsHtml}</div>
-       <p class="tip-text" id="l7-tip">仔细看清楚每个选项</p>`
-    );
-    
-    // 添加事件监听器
-    container.querySelectorAll('.choice-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        const idx = parseInt(this.getAttribute('data-idx'));
-        if (idx === rounds[round].correct) {
-          round++;
-          if (round >= total) {
-            nextLevel();
-          } else {
-            render();
-          }
-        } else {
-          document.getElementById('l7-tip').textContent = '❌ 答错了！再试试！';
-          document.getElementById('l7-tip').style.color = '#e94560';
-          container.querySelector('.level-panel').classList.add('shake');
-          setTimeout(() => {
-            container.querySelector('.level-panel')?.classList.remove('shake');
-          }, 700);
-        }
+      particles.push({
+        x, y, px: x, py: y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        color: c,
+        alpha: 1,
+        decay: rand(0.008, 0.019),
+        size: rand(0.9, 2.3)
       });
+    }
+
+    flashes.push({
+      x, y,
+      r: 3,
+      max: rand(60, 115),
+      life: 1,
+      color
     });
   }
 
-  render();
-}
+  /* ======================= 每帧更新 ======================= */
+  function updateRockets() {
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.px = r.x;
+      r.py = r.y;
+      r.x += r.vx;
+      r.y += r.vy;
+      r.vy += r.g;
 
-// ============================================
-//  关卡8: 打字挑战
-// ============================================
-function level8(container) {
-  const texts = [
-    '我确认要卸载此软件',
-    'I_CONFIRM_UNINSTALL_NOW',
-  ];
-  let textIdx = 0;
-  let typed = 0;
-  let errors = 0;
+      // 尾焰
+      ctx.beginPath();
+      ctx.moveTo(r.px, r.py);
+      ctx.lineTo(r.x, r.y);
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = `rgba(${r.color[0]},${r.color[1]},${r.color[2]},0.92)`;
+      ctx.stroke();
 
-  function render() {
-    const target = texts[textIdx];
-    container.innerHTML = makePanel(
-      '⌨️ 关卡 8 · 打字挑战',
-      `请准确输入以下文字以继续 (${textIdx+1}/${texts.length})：`,
-      `<div class="typing-text" id="typing-display">${renderTyping(target, 0)}</div>
-       <input id="typing-input" class="captcha-input" style="font-family:monospace;" placeholder="在此输入..." autocomplete="off" spellcheck="false">
-       <p class="tip-text" id="typing-tip">错误次数: 0</p>`
-    );
-    document.getElementById('typing-input').focus();
-    document.getElementById('typing-input').addEventListener('input', onType);
-    typed = 0; errors = 0;
-  }
+      // 头部亮点
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.fill();
 
-  function renderTyping(target, pos) {
-    let html = '';
-    for (let i = 0; i < target.length; i++) {
-      const ch = target[i] === ' ' ? '&nbsp;' : target[i];
-      if (i < pos) html += `<span class="typed">${ch}</span>`;
-      else if (i === pos) html += `<span class="current">${ch}</span>`;
-      else html += `<span class="untyped">${ch}</span>`;
-    }
-    return html;
-  }
-
-  function onType(e) {
-    const val = e.target.value;
-    const target = texts[textIdx];
-    if (val.length > 0) {
-      const last = val[val.length - 1];
-      if (last === target[typed]) {
-        typed++;
-        if (typed >= target.length) {
-          if (textIdx + 1 < texts.length) {
-            textIdx++;
-            e.target.value = '';
-            render();
-          } else {
-            nextLevel();
-          }
-          return;
-        }
-      } else {
-        errors++;
-        e.target.value = val.slice(0, -1);
-        document.getElementById('typing-tip').textContent = `❌ 错误次数: ${errors}`;
-        document.getElementById('typing-tip').style.color = '#e94560';
-      }
-    } else {
-      if (typed > 0) typed = Math.max(0, typed - 0);
-    }
-    document.getElementById('typing-display').innerHTML = renderTyping(target, typed);
-  }
-
-  render();
-}
-
-// ============================================
-//  关卡9: 记忆配对（找出"卸载"对应的emoji）
-// ============================================
-function level9(container) {
-  const pairs = ['🗑️', '🗑️', '💀', '💀', '😈', '😈', '🔥', '🔥', '❌', '❌', '💾', '💾', '🚫', '🚫', '⚠️', '⚠️'];
-  let cards = shuffleArr([...pairs]);
-  let revealed = [];
-  let matched = 0;
-  let canClick = true;
-
-  function shuffleArr(arr) {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  }
-
-  function render() {
-    const cardsHtml = cards.map((c, i) =>
-      `<div class="memory-card" id="mc-${i}" onclick="flipCard(${i})">❓</div>`
-    ).join('');
-    container.innerHTML = makePanel(
-      '🧠 关卡 9 · 记忆配对',
-      `找出所有配对的表情！已配对: <span id="match-count">0</span>/8`,
-      `<div class="memory-grid">${cardsHtml}</div>`
-    );
-    matched = 0; revealed = [];
-  }
-
-  window.flipCard = function(i) {
-    if (!canClick) return;
-    const el = document.getElementById('mc-' + i);
-    if (el.classList.contains('matched') || revealed.includes(i)) return;
-    el.textContent = cards[i];
-    el.classList.add('revealed');
-    revealed.push(i);
-    if (revealed.length === 2) {
-      canClick = false;
-      const [a, b] = revealed;
-      if (cards[a] === cards[b]) {
-        document.getElementById('mc-' + a).classList.add('matched');
-        document.getElementById('mc-' + b).classList.add('matched');
-        matched++;
-        document.getElementById('match-count').textContent = matched;
-        revealed = [];
-        canClick = true;
-        if (matched >= 8) setTimeout(nextLevel, 600);
-      } else {
-        levelTimers.push(setTimeout(() => {
-          document.getElementById('mc-' + a).textContent = '❓';
-          document.getElementById('mc-' + a).classList.remove('revealed');
-          document.getElementById('mc-' + b).textContent = '❓';
-          document.getElementById('mc-' + b).classList.remove('revealed');
-          revealed = [];
-          canClick = true;
-        }, 1000));
-      }
-    }
-  };
-
-  render();
-}
-
-// ============================================
-//  关卡10: 倒计时炸弹
-// ============================================
-function level10(container) {
-  let time = 15;
-  const codes = ['RED', 'BLUE', 'GREEN'];
-  let step = 0;
-
-  function render() {
-    container.innerHTML = makePanel(
-      '💣 关卡 10 · 倒计时！',
-      `在时间耗尽前，按照顺序点击颜色按钮！<br>顺序: <b style="color:#ffd700">${codes.join(' → ')}</b>`,
-      `<div style="font-size:3em;color:#e94560;font-weight:bold;margin:10px 0;" id="bomb-timer">${time}</div>
-       <div class="choices">
-         <button class="choice-btn" style="background:#e74c3c;color:white;" onclick="pickColor('RED')">🔴 红色</button>
-         <button class="choice-btn" style="background:#2980b9;color:white;" onclick="pickColor('BLUE')">🔵 蓝色</button>
-         <button class="choice-btn" style="background:#27ae60;color:white;" onclick="pickColor('GREEN')">🟢 绿色</button>
-       </div>
-       <p class="tip-text" id="bomb-step">进度: <span id="bomb-prog">0</span>/3</p>`
-    );
-  }
-
-  window.pickColor = function(c) {
-    if (c === codes[step]) {
-      step++;
-      document.getElementById('bomb-prog').textContent = step;
-      if (step >= codes.length) {
-        clearInterval(iv);
-        nextLevel();
-      }
-    } else {
-      time = Math.max(3, time - 5);
-      document.getElementById('bomb-timer').textContent = time;
-      document.getElementById('bomb-timer').style.animation = 'shake 0.5s';
-      step = 0;
-      document.getElementById('bomb-prog').textContent = step;
-      document.getElementById('bomb-step').innerHTML = '❌ 错了，重新来！进度: <span id="bomb-prog">0</span>/3';
-    }
-  };
-
-  const iv = setInterval(() => {
-    time--;
-    const el = document.getElementById('bomb-timer');
-    if (el) el.textContent = time;
-    if (time <= 5 && el) el.style.color = '#f39c12';
-    if (time <= 0) {
-      clearInterval(iv);
-      failLevel('💣 时间到！炸了！');
-    }
-  }, 1000);
-  levelIntervals.push(iv);
-
-  render();
-}
-
-// ============================================
-//  关卡11: 隐身按钮
-// ============================================
-function level11(container) {
-  container.innerHTML = makePanel(
-    '👻 关卡 11 · 隐身按钮',
-    '卸载按钮就在这个区域里……你能找到它吗？',
-    `<div id="invisible-zone" style="position:relative;width:100%;height:220px;background:rgba(0,0,0,0.3);border-radius:12px;margin-top:10px;overflow:hidden;cursor:crosshair;">
-       <button id="invis-btn" onclick="nextLevel()" style="position:absolute;border:none;background:transparent;color:transparent;width:60px;height:40px;cursor:crosshair;font-size:0.1em;padding:0;"></button>
-     </div>
-     <p class="tip-text">🎯 移动鼠标寻找按钮（有提示会变化）</p>
-     <p id="invis-tip" style="color:#aaa;font-size:0.9em;margin-top:8px;">距离: 很远</p>`
-  );
-
-  const zone = document.getElementById('invisible-zone');
-  const btn = document.getElementById('invis-btn');
-  const tip = document.getElementById('invis-tip');
-  const bx = Math.random() * 80 + 10;
-  const by = Math.random() * 60 + 10;
-  btn.style.left = bx + '%';
-  btn.style.top = by + '%';
-
-  zone.addEventListener('mousemove', (e) => {
-    const r = zone.getBoundingClientRect();
-    const mx = (e.clientX - r.left) / r.width * 100;
-    const my = (e.clientY - r.top) / r.height * 100;
-    const dist = Math.sqrt((mx - bx) ** 2 + (my - by) ** 2);
-    if (dist < 5) {
-      tip.textContent = '🔥 非常烫！';
-      tip.style.color = '#e94560';
-    } else if (dist < 15) {
-      tip.textContent = '♨️ 很烫！';
-      tip.style.color = '#f39c12';
-    } else if (dist < 30) {
-      tip.textContent = '😊 温热';
-      tip.style.color = '#f1c40f';
-    } else if (dist < 50) {
-      tip.textContent = '❄️ 有点凉';
-      tip.style.color = '#3498db';
-    } else {
-      tip.textContent = '🧊 很冷';
-      tip.style.color = '#aaa';
-    }
-  });
-}
-
-// ============================================
-//  关卡12: 旋转挑战
-// ============================================
-function level12(container) {
-  container.innerHTML = makePanel(
-    '🌀 关卡 12 · 旋转挑战',
-    '界面正在疯狂旋转，请在旋转中点击卸载按钮！',
-    `<div id="spin-area" style="display:flex;align-items:center;justify-content:center;height:150px;">
-       <button class="btn" id="spin-btn" onclick="nextLevel()" style="font-size:1.2em;padding:18px 40px;">🗑️ 卸载</button>
-     </div>
-     <p class="tip-text">抓住时机，点击旋转中的按钮！</p>`
-  );
-
-  const area = document.getElementById('spin-area');
-  let rot = 0;
-  function spinStep() {
-    rot += 2;
-    area.style.transform = `rotate(${rot}deg)`;
-    levelRAF = requestAnimationFrame(spinStep);
-  }
-  levelRAF = requestAnimationFrame(spinStep);
-}
-
-// ============================================
-//  关卡13: 数学验证
-// ============================================
-function level13(container) {
-  let round = 0;
-  const total = 3;
-  let currentAnswer = 0;
-  let waitingInput = '';
-
-  const problems = [
-    { q: '请计算：17 × 8 - 34 =', a: 102 },
-    { q: '√144 + 3³ =', a: 39 },
-    { q: '(100 ÷ 4) × 3 - 11 =', a: 64 },
-  ];
-
-  function render() {
-    if (round >= total) { nextLevel(); return; }
-    const p = problems[round];
-    currentAnswer = p.a;
-    waitingInput = '';
-
-    let numpadHtml = '';
-    const keys = ['7','8','9','4','5','6','1','2','3','','0','⌫'];
-    keys.forEach(k => {
-      numpadHtml += `<button class="numpad-btn" onclick="numInput('${k}')">${k}</button>`;
-    });
-
-    container.innerHTML = makePanel(
-      `🧮 关卡 13 · 数学验证 (${round+1}/${total})`,
-      `<b style="font-size:1.2em;color:#ffd700">${p.q}</b>`,
-      `<div id="math-display" style="font-size:2em;font-weight:bold;color:#eee;margin:10px 0;min-height:50px;background:rgba(0,0,0,0.3);border-radius:8px;padding:10px;">▎</div>
-       <div class="numpad">${numpadHtml}</div>
-       <button class="btn" onclick="submitMath()" style="margin-top:5px;">✅ 确认</button>
-       <p class="tip-text" id="math-tip">输入答案，用数字键盘</p>`
-    );
-  }
-
-  window.numInput = function(k) {
-    if (k === '⌫') { waitingInput = waitingInput.slice(0, -1); }
-    else if (k === '') return;
-    else waitingInput += k;
-    document.getElementById('math-display').textContent = waitingInput || '▎';
-  };
-
-  window.submitMath = function() {
-    if (parseInt(waitingInput) === currentAnswer) {
-      round++;
-      render();
-    } else {
-      document.getElementById('math-tip').textContent = `❌ 答案错误！正确答案应该是... 不告诉你 😈`;
-      document.getElementById('math-tip').style.color = '#e94560';
-      waitingInput = '';
-      document.getElementById('math-display').textContent = '▎';
-    }
-  };
-
-  render();
-}
-
-// ============================================
-//  关卡14: 情感绑架
-// ============================================
-function level14(container) {
-  let stage = 0;
-
-  const stages = [
-    {
-      title: '😢 关卡 14 · 情感绑架',
-      desc: '我们在一起这么多年了……你真的要卸载我吗？',
-      img: '😭',
-      options: [
-        { text: '是的，卸载', next: true },
-        { text: '算了，不卸了', wrong: true, msg: '哈哈，心软了！' },
-      ]
-    },
-    {
-      title: '😭 我……我以为我们是朋友',
-      desc: '你知道吗，每次你打开我，我都好开心。现在你要抛弃我……',
-      img: '💔',
-      options: [
-        { text: '不管，继续卸载', next: true },
-        { text: '我舍不得你', wrong: true, msg: '啊，感情牌奏效了！' },
-      ]
-    },
-    {
-      title: '😤 好吧，我不拦你了',
-      desc: '你卸载我之前，能最后给我一个好评吗？⭐⭐⭐⭐⭐',
-      img: '🌟',
-      options: [
-        { text: '不给！继续卸载', next: true },
-        { text: '好吧，给你五星', wrong: true, msg: '谢谢! 但你还是卸不掉我 😈' },
-      ]
-    },
-  ];
-
-  function render() {
-    if (stage >= stages.length) { nextLevel(); return; }
-    const s = stages[stage];
-    let btnsHtml = '';
-    for (let i = 0; i < s.options.length; i++) {
-      btnsHtml += `<button class="choice-btn" data-idx="${i}">${s.options[i].text}</button>`;
-    }
-    container.innerHTML = makePanel(
-      s.title,
-      `<span style="font-size:3em;">${s.img}</span><br><br>${s.desc}`,
-      `<div class="choices">${btnsHtml}</div>`
-    );
-    
-    // 添加事件监听器
-    container.querySelectorAll('.choice-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        const idx = parseInt(this.getAttribute('data-idx'));
-        const o = stages[stage].options[idx];
-        if (o.next) { 
-          stage++; 
-          render(); 
-        } else { 
-          failLevel(o.msg || '被感情绑架了！'); 
-        }
-      });
-    });
-  }
-
-  render();
-}
-
-// ============================================
-//  关卡15: 迷宫
-// ============================================
-function level15(container) {
-  const SIZE = 9;
-  const CELL = 35;
-  const W = SIZE * CELL, H = SIZE * CELL;
-
-  // 简单固定迷宫（0=路, 1=墙）
-  const maze = [
-    [0,1,0,0,0,1,0,0,0],
-    [0,1,0,1,0,1,0,1,0],
-    [0,0,0,1,0,0,0,1,0],
-    [1,1,0,1,1,1,0,1,0],
-    [0,0,0,0,0,1,0,0,0],
-    [0,1,1,1,0,1,1,1,0],
-    [0,1,0,0,0,0,0,1,0],
-    [0,1,0,1,1,1,0,1,0],
-    [0,0,0,1,0,0,0,0,0],
-  ];
-
-  let px = 0, py = 0;
-  const goal = { x: SIZE-1, y: SIZE-1 };
-
-  container.innerHTML = makePanel(
-    '🧩 关卡 15 · 迷宫逃脱',
-    '用方向键（↑↓←→）或 WASD 控制红点到达终点 🏁',
-    `<canvas id="maze-canvas" width="${W}" height="${H}"></canvas>
-     <p class="tip-text">方向键 / WASD 移动</p>`
-  );
-
-  const canvas = document.getElementById('maze-canvas');
-  const ctx = canvas.getContext('2d');
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    for (let y = 0; y < SIZE; y++) {
-      for (let x = 0; x < SIZE; x++) {
-        ctx.fillStyle = maze[y][x] === 1 ? '#1a1a2e' : '#16213e';
-        ctx.fillRect(x*CELL, y*CELL, CELL, CELL);
-        if (maze[y][x] === 0) {
-          ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-          ctx.strokeRect(x*CELL, y*CELL, CELL, CELL);
-        }
-      }
-    }
-    // 终点
-    ctx.fillStyle = '#2ecc71';
-    ctx.fillRect(goal.x*CELL+5, goal.y*CELL+5, CELL-10, CELL-10);
-    ctx.fillStyle = 'white';
-    ctx.font = '18px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('🏁', goal.x*CELL+CELL/2, goal.y*CELL+CELL/2+6);
-    // 玩家
-    ctx.beginPath();
-    ctx.arc(px*CELL+CELL/2, py*CELL+CELL/2, CELL/2-4, 0, Math.PI*2);
-    ctx.fillStyle = '#e94560';
-    ctx.fill();
-  }
-
-  function move(dx, dy) {
-    const nx = px + dx, ny = py + dy;
-    if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE && maze[ny][nx] === 0) {
-      px = nx; py = ny;
-      draw();
-      if (px === goal.x && py === goal.y) {
-        document.removeEventListener('keydown', keyHandler);
-        setTimeout(nextLevel, 400);
+      if (r.vy >= -0.6 || r.y <= r.targetY) {
+        explode(r.x, r.y, r.color);
+        rockets.splice(i, 1);
       }
     }
   }
 
-  function keyHandler(e) {
-    const map = { ArrowUp: [0,-1], ArrowDown: [0,1], ArrowLeft: [-1,0], ArrowRight: [1,0],
-                  w: [0,-1], s: [0,1], a: [-1,0], d: [1,0],
-                  W: [0,-1], S: [0,1], A: [-1,0], D: [1,0] };
-    if (map[e.key]) { e.preventDefault(); move(...map[e.key]); }
-  }
+  function updateParticles() {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
 
-  document.addEventListener('keydown', keyHandler);
-  // 存储引用以便清理
-  window._currentKeyHandler = keyHandler;
-  draw();
-}
+      p.px = p.x;
+      p.py = p.y;
 
-// ============================================
-//  关卡16: 像素猎人（找特定颜色小格）
-// ============================================
-function level16(container) {
-  const GRID = 12;
-  const SIZE = 36;
-  // 随机生成一个"目标格"
-  const targetIdx = Math.floor(Math.random() * GRID * GRID);
-  let found = 0;
-  const targets = new Set();
-  while (targets.size < 3) targets.add(Math.floor(Math.random() * GRID * GRID));
+      p.vx *= 0.985;
+      p.vy *= 0.985;
+      p.vy += 0.05;
 
-  function render() {
-    let cells = '';
-    for (let i = 0; i < GRID * GRID; i++) {
-      const isTarget = targets.has(i);
-      // 目标格颜色: hsl(350,70%,50%) 其余随机相近颜色
-      const h = isTarget ? 350 : (Math.floor(Math.random() * 30) + 335) % 360;
-      const s = isTarget ? 70 : Math.floor(Math.random() * 30 + 20);
-      const l = isTarget ? 50 : Math.floor(Math.random() * 30 + 20);
-      cells += `<div onclick="clickPixel(${i})" style="width:${SIZE}px;height:${SIZE}px;background:hsl(${h},${s}%,${l}%);cursor:pointer;border:1px solid rgba(0,0,0,0.2);"></div>`;
-    }
+      p.x += p.vx;
+      p.y += p.vy;
+      p.alpha -= p.decay;
 
-    container.innerHTML = makePanel(
-      '🎨 关卡 16 · 像素猎人',
-      `找出 <b style="color:#e94560">3个</b> 颜色最鲜艳（最红）的格子并点击！已找到: <span id="pixel-found">0</span>/3`,
-      `<div style="display:grid;grid-template-columns:repeat(${GRID},${SIZE}px);gap:2px;margin:10px auto;max-height:280px;overflow:hidden;">${cells}</div>`
-    );
-  }
-
-  window.clickPixel = function(i) {
-    if (targets.has(i)) {
-      targets.delete(i);
-      found++;
-      document.getElementById('pixel-found').textContent = found;
-      if (found >= 3) setTimeout(nextLevel, 400);
-    } else {
-      failLevel('😅 点错了！那不是最鲜艳的格子！');
-    }
-  };
-
-  render();
-}
-
-// ============================================
-//  关卡17: 双手配合（同时按两个按钮）
-// ============================================
-function level17(container) {
-  let leftHeld = false;
-  let rightHeld = false;
-  let holdStart = 0;
-  let holdTimer = null;
-  let progress = 0;
-  let iv = null;
-
-  container.innerHTML = makePanel(
-    '🤝 关卡 17 · 双手配合',
-    '同时按住左右两个按钮，保持 <b style="color:#ffd700">3秒</b>！',
-    `<div style="display:flex;gap:20px;justify-content:center;margin:20px 0;">
-       <button id="btn-left" style="width:120px;height:80px;background:#16213e;border:3px solid #0f3460;color:#eee;border-radius:12px;font-size:1.1em;cursor:pointer;font-family:inherit;user-select:none;">
-         👈 左
-       </button>
-       <button id="btn-right" style="width:120px;height:80px;background:#16213e;border:3px solid #0f3460;color:#eee;border-radius:12px;font-size:1.1em;cursor:pointer;font-family:inherit;user-select:none;">
-         右 👉
-       </button>
-     </div>
-     <div class="progress-bar-wrap">
-       <div class="progress-bar-fill" id="hold-prog" style="width:0%;background:linear-gradient(90deg,#3498db,#2ecc71)">0%</div>
-     </div>
-     <p class="tip-text" id="hold-tip">同时按住两个按钮</p>`
-  );
-
-  function check() {
-    if (leftHeld && rightHeld) {
-      if (!iv) {
-        iv = setInterval(() => {
-          progress = Math.min(100, progress + 2);
-          const el = document.getElementById('hold-prog');
-          if (el) { el.style.width = progress + '%'; el.textContent = progress + '%'; }
-          if (progress >= 100) {
-            clearInterval(iv); iv = null;
-            nextLevel();
-          }
-        }, 60);
+      if (p.alpha <= 0 || p.y > H + 80 || p.x < -80 || p.x > W + 80) {
+        particles.splice(i, 1);
+        continue;
       }
-    } else {
-      if (iv) { clearInterval(iv); iv = null; }
-      progress = Math.max(0, progress - 5);
-      const el = document.getElementById('hold-prog');
-      if (el) { el.style.width = progress + '%'; el.textContent = progress + '%'; }
+
+      ctx.beginPath();
+      ctx.moveTo(p.px, p.py);
+      ctx.lineTo(p.x, p.y);
+      ctx.lineWidth = p.size;
+      ctx.strokeStyle =
+        `rgba(${p.color[0]},${p.color[1]},${p.color[2]},${p.alpha})`;
+      ctx.stroke();
     }
   }
 
-  const bl = document.getElementById('btn-left');
-  const br = document.getElementById('btn-right');
+  function drawFlashes() {
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i];
 
-  bl.addEventListener('mousedown', () => { leftHeld = true; bl.style.background='#0f3460'; check(); });
-  bl.addEventListener('mouseup', () => { leftHeld = false; bl.style.background='#16213e'; check(); });
-  bl.addEventListener('mouseleave', () => { leftHeld = false; bl.style.background='#16213e'; check(); });
-  br.addEventListener('mousedown', () => { rightHeld = true; br.style.background='#0f3460'; check(); });
-  br.addEventListener('mouseup', () => { rightHeld = false; br.style.background='#16213e'; check(); });
-  br.addEventListener('mouseleave', () => { rightHeld = false; br.style.background='#16213e'; check(); });
-  bl.addEventListener('touchstart', (e) => { e.preventDefault(); leftHeld = true; bl.style.background='#0f3460'; check(); }, {passive:false});
-  bl.addEventListener('touchend', () => { leftHeld = false; bl.style.background='#16213e'; check(); });
-  br.addEventListener('touchstart', (e) => { e.preventDefault(); rightHeld = true; br.style.background='#0f3460'; check(); }, {passive:false});
-  br.addEventListener('touchend', () => { rightHeld = false; br.style.background='#16213e'; check(); });
+      f.r += (f.max - f.r) * 0.28;
+      f.life -= 0.07;
 
-  levelIntervals.push({ clear: () => { if (iv) clearInterval(iv); } });
-}
-
-// ============================================
-//  关卡18: 反向操作
-// ============================================
-function level18(container) {
-  container.innerHTML = makePanel(
-    '🔀 关卡 18 · 反向操作',
-    '注意！所有按钮的功能现在都是<b style="color:#e94560">反的</b>！<br>你需要点击"取消"来完成卸载。',
-    `<div style="margin:20px 0;">
-       <p style="color:#aaa;margin-bottom:20px;">你真的要卸载吗？</p>
-       <div class="choices">
-         <button class="choice-btn" style="background:#27ae60;color:white;" onclick="failLevel('哈哈！你点了确认，但现在是反向的，所以等于取消！')">✅ 确认卸载</button>
-         <button class="choice-btn" style="background:#e94560;color:white;" onclick="reverse18()">❌ 取消</button>
-       </div>
-     </div>
-     <p class="tip-text">🤔 想清楚，点哪个才能真正卸载？</p>`
-  );
-
-  window.reverse18 = function() {
-    // 再来一轮更复杂的
-    container.innerHTML = makePanel(
-      '🔀 关卡 18 · 反向操作 (第2步)',
-      '再来！这次鼠标<b style="color:#e94560">移开按钮</b>时才会触发，不要悬停！',
-      `<div style="margin:20px 0;">
-         <button id="hover-btn" class="btn" style="background:#27ae60;">不要悬停在这里……</button>
-       </div>
-       <p class="tip-text">把鼠标移到按钮上，然后移开</p>`
-    );
-    let hovered = false;
-    const btn = document.getElementById('hover-btn');
-    btn.addEventListener('mouseover', () => {
-      hovered = true;
-      btn.textContent = '快移开！';
-    });
-    btn.addEventListener('mouseleave', () => {
-      if (hovered) nextLevel();
-    });
-  };
-}
-
-// ============================================
-//  关卡19: 终极障碍（综合所有手段）
-// ============================================
-function level19(container) {
-  let step = 0;
-  const steps = 5;
-  let shakeInterval = null;
-  let adInterval = null;
-
-  function doShake() {
-    document.body.style.animation = 'screenShake 0.3s';
-    setTimeout(() => { document.body.style.animation = ''; }, 350);
-  }
-
-  function spawnFakeAd() {
-    if (document.querySelectorAll('.ad-popup').length > 4) return;
-    const ad = document.createElement('div');
-    ad.className = 'ad-popup';
-    ad.style.zIndex = '9999';
-    ad.style.position = 'fixed';
-    const msgs = ['你已感染病毒！','恭喜获得iPhone！','一键加速！','请勿卸载！'];
-    ad.innerHTML = `<span class="close-x" onclick="this.parentElement.remove()">✕</span><p style="font-weight:bold;">${msgs[Math.floor(Math.random()*4)]}</p>`;
-    ad.style.top = (Math.random() * 50 + 10) + 'vh';
-    ad.style.left = (Math.random() * 60 + 5) + 'vw';
-    document.body.appendChild(ad);
-  }
-
-  function render() {
-    if (step >= steps) {
-      clearInterval(shakeInterval);
-      clearInterval(adInterval);
-      removeAllAds();
-      nextLevel();
-      return;
-    }
-
-    const stepsText = [
-      { emoji:'💊', text:'点击"确认"继续卸载', btn:'确认', isOK: true },
-      { emoji:'🔐', text:'输入密码 "delete" 解锁', btn:null, isPassword: true },
-      { emoji:'🎯', text:'快速点击出现的目标！', btn:null, isTarget: true },
-      { emoji:'📜', text:'阅读并同意超长用户协议', btn:'我同意（共47页）', isOK: true },
-      { emoji:'🔑', text:'完成最终身份验证', btn:'我就是我', isOK: true },
-    ];
-
-    const s = stepsText[step];
-    let extra = '';
-
-    if (s.isPassword) {
-      extra = `<input class="captcha-input" id="pwd-input" type="password" placeholder="输入密码">
-               <button class="btn" onclick="checkPwd()">提交</button>
-               <p class="tip-text" id="pwd-tip">密码提示: 它是"卸载"的英文</p>`;
-    } else if (s.isTarget) {
-      extra = `<div id="target-zone" style="position:relative;width:100%;height:120px;background:rgba(0,0,0,0.3);border-radius:12px;">
-                 <div id="moving-target" style="position:absolute;width:40px;height:40px;background:#e94560;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2em;cursor:pointer;top:40px;left:50px;" onclick="hitTarget()">🎯</div>
-               </div>
-               <p class="tip-text">点击红点！</p>`;
-    } else {
-      extra = `<button class="btn" onclick="nextStep()">${s.btn}</button>`;
-    }
-
-    container.innerHTML = makePanel(
-      `⚡ 关卡 19 · 终极障碍 (${step+1}/${steps})`,
-      `${s.emoji} ${s.text}`,
-      extra
-    );
-
-    if (s.isTarget) {
-      const target = document.getElementById('moving-target');
-      if (target) {
-        let tx = 50, ty = 40, tsx = 3, tsy = 2;
-        function moveTarget() {
-          const zone = document.getElementById('target-zone');
-          if (!zone || !target.parentElement) return;
-          const maxX = zone.clientWidth - 44;
-          const maxY = zone.clientHeight - 44;
-          tx += tsx; ty += tsy;
-          if (tx <= 0 || tx >= maxX) tsx *= -1;
-          if (ty <= 0 || ty >= maxY) tsy *= -1;
-          target.style.left = Math.max(0, Math.min(maxX, tx)) + 'px';
-          target.style.top = Math.max(0, Math.min(maxY, ty)) + 'px';
-          levelRAF = requestAnimationFrame(moveTarget);
-        }
-        levelRAF = requestAnimationFrame(moveTarget);
+      if (f.life <= 0) {
+        flashes.splice(i, 1);
+        continue;
       }
+
+      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+      g.addColorStop(0,   `rgba(255,255,255,${f.life * 0.45})`);
+      g.addColorStop(0.45,`rgba(${f.color[0]},${f.color[1]},${f.color[2]},${f.life * 0.22})`);
+      g.addColorStop(1,   'rgba(0,0,0,0)');
+
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
-  window.nextStep = function() { step++; render(); };
-  window.checkPwd = function() {
-    const val = document.getElementById('pwd-input').value;
-    if (val.toLowerCase() === 'delete') { step++; render(); }
-    else {
-      document.getElementById('pwd-tip').textContent = '❌ 密码错误！';
-      document.getElementById('pwd-tip').style.color = '#e94560';
-    }
-  };
-  window.hitTarget = function() { step++; if (levelRAF) { cancelAnimationFrame(levelRAF); levelRAF = null; } render(); };
+  /* ======================= 主循环 ======================= */
+  function loop() {
+    requestAnimationFrame(loop);
 
-  shakeInterval = setInterval(doShake, 3000);
-  adInterval = setInterval(spawnFakeAd, 2000);
-  levelIntervals.push(shakeInterval, adInterval);
+    // 用 destination-out 擦除，保留透明底以显示星空
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.13)';
+    ctx.fillRect(0, 0, W, H);
 
-  render();
-}
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
 
-// ============================================
-//  关卡20: 最终决战（连击挑战）
-// ============================================
-function level20(container) {
-  let clicks = 0;
-  const target = 30;
-  let timeLeft = 20;
-  let combo = 0;
-  let lastClick = 0;
+    updateRockets();
+    updateParticles();
+    drawFlashes();
 
-  container.innerHTML = makePanel(
-    '👑 关卡 20 · 最终决战',
-    `在 <b style="color:#ffd700">${timeLeft}秒</b> 内点击卸载按钮 <b style="color:#e94560">${target}次</b>！`,
-    `<div style="display:flex;justify-content:space-between;margin-bottom:10px;">
-       <span style="color:#ffd700;">⏱ <span id="final-time">${timeLeft}</span>秒</span>
-       <span style="color:#e94560;">连击: <span id="combo-count">0</span>x</span>
-     </div>
-     <div class="progress-bar-wrap">
-       <div class="progress-bar-fill" id="final-prog" style="width:0%">0/${target}</div>
-     </div>
-     <div style="margin:20px 0;display:flex;align-items:center;justify-content:center;">
-       <button id="final-btn" style="
-         width:140px;height:140px;
-         background:radial-gradient(circle,#e94560,#c0392b);
-         border:4px solid #ff6b6b;
-         border-radius:50%;
-         color:white;font-size:1.1em;
-         cursor:pointer;font-family:inherit;
-         box-shadow:0 0 30px rgba(233,69,96,0.5);
-         transition:transform 0.05s;
-         animation:pulse 1s infinite;
-       ">🗑️<br>卸载！</button>
-     </div>
-     <p class="tip-text" id="final-tip">快点！疯狂点击！</p>`
-  );
+    ctx.globalCompositeOperation = 'source-over';
+  }
 
-  // 添加事件监听器
-  const finalBtn = document.getElementById('final-btn');
-  finalBtn.addEventListener('click', function() {
-    const now = Date.now();
-    if (now - lastClick < 500) combo++;
-    else combo = 1;
-    lastClick = now;
+  /* ======================= 自动放烟花 ======================= */
+  let celebrating = false;
 
-    clicks++;
-    const el = document.getElementById('final-prog');
-    if (el) { el.style.width = (clicks/target*100) + '%'; el.textContent = `${clicks}/${target}`; }
+  function scheduleLaunch() {
+    const delay = celebrating ? rand(180, 460) : rand(900, 2200);
 
-    const btn = document.getElementById('final-btn');
-    if (btn) {
-      btn.style.transform = 'scale(0.92)';
-      setTimeout(() => { if (btn) btn.style.transform = 'scale(1)'; }, 80);
-    }
+    setTimeout(() => {
+      launchRocket();
 
-    const comboEl = document.getElementById('combo-count');
-    if (comboEl) comboEl.textContent = combo;
+      // 偶尔连发两朵
+      if (Math.random() < 0.32) {
+        setTimeout(() => launchRocket(), rand(80, 240));
+      }
+      scheduleLaunch();
+    }, delay);
+  }
 
-    const tip = document.getElementById('final-tip');
-    if (tip) {
-      const msgs = ['加油！！', '就差一点了！', '继续！🔥', '你能行的！', '快快快！', '不要停！'];
-      tip.textContent = msgs[Math.floor(Math.random() * msthsgs.length)];
+  /* ======================= 交互 ======================= */
+  window.addEventListener('pointerdown', e => {
+    const x = Math.max(W * 0.06, Math.min(W * 0.94, e.clientX));
+    const y = Math.max(H * 0.06, Math.min(H * 0.68, e.clientY));
+    launchRocket(x, y);
+  }, { passive: true });
+
+  /* ======================= 倒计时 ======================= */
+  const dEl = document.getElementById('d');
+  const hEl = document.getElementById('h');
+  const mEl = document.getElementById('m');
+  const sEl = document.getElementById('s');
+
+  const contentEl   = document.getElementById('content');
+  const celebrateEl = document.getElementById('celebrate');
+  const celebYearEl = document.getElementById('celebYear');
+
+  const nowYear = new Date().getFullYear();
+  const nextYear = nowYear + 1;
+
+  document.getElementById('curYear').textContent  = nowYear;
+  document.getElementById('nextYear').textContent = nextYear;
+  celebYearEl.textContent = nextYear;
+  document.title = `${nextYear} 新年倒计时`;
+
+  let target = new Date(nextYear, 0, 1, 0, 0, 0, 0).getTime();
+
+  function setNum(el, val) {
+    if (el.textContent === val) return;
+    el.textContent = val;
+    el.classList.remove('tick');
+    void el.offsetWidth;   // 强制重排以重启动画
+    el.classList.add('tick');
+  }
+
+  function updateCountdown() {
+    let diff = target - Date.now();
+
+    if (diff <= 0) {
+      if (!celebrating) startCelebration();
+      diff = 0;
     }
 
-    if (clicks >= target) {
-      clearInterval(iv);
-      showVictory();
-    }
-  });
+    const total = Math.floor(diff / 1000);
+    const days  = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const mins  = Math.floor((total % 3600) / 60);
+    const secs  = total % 60;
 
-  const iv = setInterval(() => {
-    timeLeft--;
-    const tel = document.getElementById('final-time');
-    if (tel) { tel.textContent = timeLeft; }
-    if (timeLeft <= 5 && tel) tel.style.color = '#e94560';
-    if (timeLeft <= 0) {
-      clearInterval(iv);
-      if (clicks < target) failLevel(`时间到！你只点了 ${clicks}/${target} 次，差点就成功了！`);
-    }
-  }, 1000);
-  levelIntervals.push(iv);
-}
+    setNum(dEl, String(days).padStart(2, '0'));
+    setNum(hEl, String(hours).padStart(2, '0'));
+    setNum(mEl, String(mins).padStart(2, '0'));
+    setNum(sEl, String(secs).padStart(2, '0'));
+  }
 
-// ============================================
-//  初始化
-// ============================================
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('title-screen').style.display = 'block';
-  document.getElementById('level-screen').style.display = 'none';
-});
+  /* ======================= 跨年时刻 ======================= */
+  function startCelebration() {
+    celebrating = true;
+
+    contentEl.classList.add('hidden');
+    celebrateEl.classList.add('on');
+
+    // 目标顺延到下一年，保证计时器不卡死
+    target = new Date(new Date(target).getFullYear() + 1, 0, 1, 0, 0, 0, 0).getTime();
+
+    // 开场齐射
+    for (let i = 0; i < 16; i++) {
+      setTimeout(() => launchRocket(), i * 130);
+    }
+  }
+
+  /* ======================= 启动 ======================= */
+  resize();
+  updateCountdown();
+  setInterval(updateCountdown, 120);
+  requestAnimationFrame(loop);
+  scheduleLaunch();
+
+  // 首屏先来两朵热场
+  setTimeout(() => launchRocket(), 600);
+  setTimeout(() => launchRocket(), 1200);
+})();
 </script>
 </body>
 </html>
